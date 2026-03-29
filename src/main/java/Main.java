@@ -8,7 +8,7 @@ void main() throws SQLException {
             WHERE age BETWEEN 10 AND 20;
             """;
 
-    try (var connection = ConnectionManager.connect();
+    try (var connection = ConnectionManager.get();
          var statement = connection.prepareStatement(SQL)
     ) {
         statement.setInt(1, 10);
