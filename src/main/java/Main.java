@@ -4,16 +4,19 @@ import java.sql.SQLException;
 
 void main() throws SQLException {
     String SQL = """
-            CREATE TABLE IF NOT EXISTS info
-            (
-                id serial primary key,
-                data varchar(255)
-            );
+            SELECT * from users
+            WHERE age BETWEEN 10 AND 20;
             """;
 
     try (var connection = ConnectionManager.connect();
-         var statement = connection.createStatement()
+         var statement = connection.prepareStatement(SQL)
     ) {
-        System.out.println(statement.execute(SQL));
+        statement.setInt(1, 10);
+        var result = statement.executeQuery(SQL);
+
+        List<Object> users = new ArrayList<>();
+        while (result.next()) {
+            users.add(result.getString("name"));
+        }
     }
 }
