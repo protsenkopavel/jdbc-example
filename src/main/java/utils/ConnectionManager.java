@@ -1,5 +1,6 @@
 package utils;
 
+import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -25,7 +26,15 @@ public final class ConnectionManager {
         pool = new ArrayBlockingQueue<>(size);
 
         for (int i = 0; i < size; i++) {
-            pool.add(connect());
+            var conn = connect();
+            var proxyConn = (Connection) Proxy.newProxyInstance(
+                    ConnectionManager.class.getClassLoader(),
+                    new Class[]{Connection.class},
+                    (proxy, method, args) -> method.getName().equals("close") ?
+                            pool.add((Connection) proxy) :
+                            method.invoke(conn, args));
+
+            pool.add(proxyConn);
         }
     }
 
